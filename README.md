@@ -1,37 +1,94 @@
 [![DOI](https://zenodo.org/badge/402256220.svg)](https://doi.org/10.5281/zenodo.14262568)
 [![MATLAB](https://img.shields.io/badge/MATLAB-Simulation-blue.svg)](https://www.mathworks.com/products/matlab.html)
 
-# Topological Noise Suppression in BB84 (Powered by OpenQKDSecurity)
+# Topological Noise Suppression in Quantum Key Distribution
+**Master of Technology (MTech) Thesis Repository**
 
-This repository contains an MTech thesis simulation framework based in MATLAB that evaluates the performance of the BB84 protocol protected by a Toric Code topological architecture. 
+This repository contains the numerical simulation framework, mathematical solvers, and core codebase for the MTech thesis investigating the integration of Toric Code topological error correction with the standard BB84 Quantum Key Distribution (QKD) protocol. 
 
-It is built upon the modular **OpenQKDSecurity** software package (utilizing the [Winick et al. framework](https://quantum-journal.org/papers/q-2018-07-26-77/)). By utilizing this extensible structure, this project introduces custom modules to simulate how Minimum Weight Perfect Matching (MWPM) decoders can actively suppress physical depolarization noise into manageable logical errors. Our software allows users to visualize the theoretical scalability of this "topological armor" and optimize parameters to maximize the asymptotic secure key rate in highly degraded channels.
+The full theoretical framework, rigorous mathematical proofs, and topological lattice definitions are documented in the accompanying manuscript: `Thesis.pdf`.
 
-The numerical QKD security proof is broken down into a preset and 5 different modules described below:
+## 📄 Abstract
+While theoretical QKD protocols like BB84 offer unconditional security, practical implementations over fiber-optic channels are highly vulnerable to physical depolarization noise. High error rates during the quantum transmission phase inevitably lead to catastrophic information leakage during classical reconciliation, forcing the protocol to abort. 
 
-| Layer       | Difficulty            | Audience                                                                                                                                                             | Description                                                                                                                                                                                                                                                                                            |
-|-------------|-----------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Preset      | Basic to Intermediate | Everyone                                                                                                                                                             | The Preset sets up a QKD protocol by defining parameters, options, and modules to use. This repository includes custom presets for both the baseline BB84 protocol and the Toric-armored protocol.                                                                                 |
-| Description | Intermediate          | Users with intermediate knowledge of QKD protocols, including proof techniques.                                                                                      | Constructs a complete description of the protocol. Measurement observables, announcement structures, and the topological lattice geometry mapping are defined on this layer.                                                                        |
-| Channel     | Intermediate          | Users with intermediate to advanced knowledge of channel simulation.                                                    | Produces expectation values from Alice and Bob's measurements on their exchanged states. In this project, it introduces raw physical depolarization noise ($p$) to test the phase transition threshold of the Toric Code.                 |
-| Key Rate    | Advanced              | Users with advanced knowledgeable of numerical proof techniques in QKD.                                                                                              | Determines the key rate of the protocols based on the given parameters. Calculates the Error Correction Leakage to account for the classical information penalty during public reconciliation. |
-| Math Solver | Advanced              | Users with advanced knowledge of convex optimization.                                                                                                                | Calculates a strict lower bound on the quantum relative entropy between the key and Eve ($D_{\min}$) via convex optimization, identifying the worst-case scenario.                                                                                                                                                                                       |
-| Optimizer   | Advanced              | Users with knowledge of general optimization techniques. | Routines to perform unstructured optimization on selected parameters, using the key rate as the objective.                                                              |
+This research bridges quantum error correction and quantum cryptography. By mapping the transmitted qubits onto a 3D torus utilizing a Toric Code architecture and decoding the syndromes via Minimum Weight Perfect Matching (MWPM), this project demonstrates active suppression of physical noise. The codebase leverages Semidefinite Programming (SDP) to calculate the absolute minimum privacy bounds, ultimately extracting the maximum asymptotic secure key rate over severely degraded channels.
 
-Once parameters and options are packaged into a preset file, running a comparative simulation is highly streamlined:
+## 🔬 Methodology & Core Contributions
+* **Topological Error Suppression:** Implementation of a Toric Code MWPM decoder to map raw physical depolarization ($p$) to a suppressed logical error rate ($p_L$).
+* **Numerical Security Proofs:** Calculation of the worst-case quantum relative entropy ($D_{\min}$) between the established key and an eavesdropper using Frank-Wolfe optimization algorithms.
+* **Leakage Penalty Modeling:** Precise modeling of Error Correction Leakage ($\Delta_{EC}$) during the public sifting and reconciliation phases.
+* **Comparative Visualization:** Direct analytical modeling comparing the phase transition thresholds of armored versus unarmored qubits, outputting the basic BB84 and toric code key rates directly into one single graph.
 
+---
+
+## 🏗️ Software Architecture (OpenQKDSecurity Extension)
+
+This simulation environment extends the **OpenQKDSecurity** package (utilizing the [Winick et al. framework](https://quantum-journal.org/papers/q-2018-07-26-77/)). The numerical QKD security proof is modularized into distinct layers to separate the physical quantum channel simulations from the convex optimization solvers:
+
+| Layer       | Thesis Implementation Focus                                                                                                                                                             |
+|-------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Preset**      | Defines protocol parameters and bounds. Includes custom presets for both the baseline protocol (`BasicBB84Alice2DPreset`) and the armored protocol (`ToricQSDCPreset`).                                                                                 |
+| **Description** | Constructs the quantum protocol's state space. Defines measurement observables, announcement structures, and maps the physical qubits to the topological lattice geometry.                                                                        |
+| **Channel**     | Produces expectation values from Alice and Bob's measurements. In this framework, it introduces raw physical depolarization noise to stress-test the error correction thresholds.                 |
+| **Key Rate**    | Calculates the classical information penalty of the public reconciliation channel and prepares the matrix structures for the dual-step solver. |
+| **Math Solver** | Executes the Semidefinite Programming (SDP) routines to compute a strict lower bound on the quantum relative entropy, yielding the final guaranteed privacy bound.                                                                                                                                                                                       |
+
+---
+
+## 🚀 Installation & Dependencies
+
+The software requires **MATLAB 2020b or newer**. The environment relies on the following external dependencies for matrix optimization and quantum channel operations:
+
+1. **[CVX](https://github.com/cvxr/CVX) (v2.2.2):** A library for solving convex optimization problems in MATLAB. 
+2. **[QETLAB](https://github.com/nathanieljohnston/QETLAB) (v1.0):** A MATLAB toolbox for operations involving quantum channels and entanglement.
+
+### Setup Instructions
+1. Clone this repository or download and extract the ZIP file.
+2. Install CVX and QETLAB according to their respective documentation.
+3. Open MATLAB. Right-click the root thesis repository folder and select **"Add to Path > Selected folder and Subfolders"**. Ensure QETLAB and CVX are also added to your path.
+4. Run `testInstall.m` in the MATLAB command window to verify solver configurations.
+
+---
+
+## 📊 Execution & Reproducibility
+
+To reproduce the findings presented in the thesis, execute the modules from the MATLAB command window. Pre-compiled expectation values are provided in the `.mat` files for rapid visualization.
+
+**1. Simulate the Baseline BB84 Protocol**
+Calculates the performance and degradation of standard, unarmored qubits.
 ```matlab
-% Set up the presets for both the baseline protocol and the armored protocol
-qkdInputBasic = BasicBB84Alice2DPreset();
-qkdInputToric = ToricQSDCPreset();
+run BasicProtocols/BasicBB84Alice2D/mainBasicBB84Alice2D.m
+```
 
-% Run the QKDSolver with these inputs
-resultsBasic = MainIteration(qkdInputBasic);
-resultsToric = MainIteration(qkdInputToric);
+**2. Simulate the Toric Code Protected Protocol**
+Applies the MWPM decoder logic and calculates the suppressed logical error thresholds.
+```matlab
+run BasicProtocols/ToricQSDC/mainToricQSDC.m
+```
 
-% Save the data
-save("BasicBB84Alice2DResults.mat","resultsBasic","qkdInputBasic");
-save("ToricQSDCResults.mat","resultsToric","qkdInputToric");
-
-% Generate comparative plots of key rates for BB84 and toric codes in a single graph
+**3. Generate Thesis Visualizations**
+To analyze the exact performance impact of the topological armor, run the comparative script. This generates a plot displaying the key rates of both basic BB84 and the toric code combined into one single graph for direct analytical comparison.
+```matlab
 run cmpkeyrates.m
+```
+
+---
+
+## 🎓 Academic Information & Citing
+* **Degree:** Master of Technology (MTech)
+* **Institution:** Indian Institute of Engineering Science and Technology (IIEST), Shibpur
+* **Author:** Akash Sarkar
+* **Mentor:** Prof.Abhik Mukherjee
+
+If utilizing this specific topological framework, visualization data, or MWPM integration in academic research, please cite the included `Thesis.pdf`. 
+
+To cite the foundational OpenQKDSecurity optimization solvers, use:
+```bib
+@software{burniston_2024_14262569,
+  author       = {Burniston, John and Wang, Wenyuan and others},
+  title        = {Open {QKD} {S}ecurity: {V}ersion 2.1.0},
+  year         = 2024,
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.14262569},
+}
+```
